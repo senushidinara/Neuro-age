@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NeuroAge - Memory & Sleep Coach</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+  :root {
+    --primary: #4a90e2;
+    --secondary: #50c9ce;
+    --accent: #ff8c00;
+    --dark: #2c3e50;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    margin: 0; 
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    font-family: 'Poppins', sans-serif; 
+    color: #fff;
+    display: flex; 
+    flex-direction: column; 
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  
+  header {
+    background: rgba(0,0,0,0.25);
+    padding: 20px;
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    background: rgba(0,0,0,0.2);
+    padding: 10px 0;
+    margin-top: 10px;
+  }
+  
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.8);
+    font-size: 1rem;
+    padding: 8px 20px;
+    margin: 0 5px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+  
+  .tab-btn.active {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-weight: 600;
+  }
+  
+  main {
+    flex: 1;
+    max-width: 800px;
+    margin: 20px auto 40px;
+    padding: 0 20px;
+  }
+  
+  .tab-content {
+    display: none;
+    background: rgba(0,0,0,0.3);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 0 40px rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    margin-top: 20px;
+  }
+  
+  .tab-content.active {
+    display: block;
+  }
+  
+  label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+    transition: background-color 0.3s ease;
+    background: rgba(255,255,255,0.9);
+    color: var(--dark);
+  }
+  
+  input:focus, select:focus, textarea:focus {
+    background-color: white;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  
+  button {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 25px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255,140,0,0.6);
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+  
+  button:hover {
+    background: #e67600;
+    transform: translateY(-2px);
+  }
+  
+  button:active {
+    transform: translateY(1px);
+  }
+  
+  .result {
+    margin-top: 35px;
+    padding: 20px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 15px;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    color: #fff;
+  }
+  
+  footer {
+    text-align: center;
+    padding: 20px 10px;
+    font-size: 0.85rem;
+    color: #eee;
+    background: rgba(0,0,0,0.15);
+  }
+  
+  .highlight {
+    font-weight: 700;
+    color: #ffdb58;
+  }
+  
+  /* Mood Tracker Styles */
+  .mood-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 20px;
+  }
+  
+  .calendar-day {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .calendar-day:hover {
+    background: rgba(255,255,255,0.25);
+  }
+  
+  .calendar-day.mood-1 { background: #ff6b6b; }
+  .calendar-day.mood-2 { background: #ffb142; }
+  .calendar-day.mood-3 { background: #f7f1e3; color: var(--dark); }
+  .calendar-day.mood-4 { background: #7bed9f; color: var(--dark); }
+  .calendar-day.mood-5 { background: #1dd1a1; }
+  
+  .mood-legend {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .mood-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+  }
+  
+  .mood-color {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+  }
+  
+  /* Sleep Journal Styles */
+  .sleep-quality {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+  }
+  
+  .quality-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .quality-btn:hover, .quality-btn.active {
+    background: var(--accent);
+    transform: scale(1.1);
+  }
+  
+  /* Memory Game Styles */
+  .game-container {
+    text-align: center;
+    margin-top: 20px;
+  }
+  
+  .sequence-display {
+    font-size: 2.5rem;
+    letter-spacing: 10px;
+    margin: 20px 0;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .game-input {
+    font-size: 1.2rem;
+    text-align: center;
+    max-width: 300px;
+    margin: 0 auto 20px;
+  }
+  
+  .game-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+  }
+  
+  .score-display {
+    margin-top: 20px;
+    font-size: 1.2rem;
+  }
+  
+  /* Meditation Timer Styles */
+  .timer-display {
+    font-size: 4rem;
+    font-weight: 700;
+    text-align: center;
+    margin: 30px 0;
+    text-shadow: 0 0 10px rgba(0,0,0,0.3);
+  }
+  
+  .timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .timer-presets {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .preset-btn {
+    background: rgba(255,255,255,0.15);
+    padding: 8px 15px;
+    border-radius: 20px;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    header {
+      font-size: 2rem;
+    }
+    
+    .nav-tabs {
+      flex-wrap: wrap;
+    }
+    
+    .tab-btn {
+      padding: 6px 15px;
+      font-size: 0.9rem;
+      margin: 3px;
+    }
+    
+    .timer-display {
+      font-size: 3rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  NeuroAge &mdash; Memory & Sleep Coach
+  <div class="nav-tabs">
+    <button class="tab-btn active" data-tab="home">Home</button>
+    <button class="tab-btn" data-tab="mood">Mood Tracker</button>
+    <button class="tab-btn" data-tab="sleep">Sleep Journal</button>
+    <button class="tab-btn" data-tab="memory">Memory Game</button>
+    <button class="tab-btn" data-tab="meditation">Meditation</button>
+  </div>
+</header>
+
+<main>
+  <!-- Home Tab -->
+  <div id="home" class="tab-content active">
+    <form id="neuroForm">
+      <label for="age">Your Age</label>
+      <input type="number" id="age" name="age" min="40" max="100" required placeholder="Enter your age" />
+
+      <label for="sleep">Average Hours of Sleep (per night)</label>
+      <input type="number" id="sleep" name="sleep" min="2" max="12" step="0.1" required placeholder="e.g. 7.5" />
+
+      <label for="memory">Memory Concern Level</label>
+      <select id="memory" name="memory" required>
+        <option value="" disabled selected>Select</option>
+        <option value="low">Low (I rarely forget things)</option>
+        <option value="moderate">Moderate (Occasionally forgetful)</option>
+        <option value="high">High (Frequently forgetful)</option>
+      </select>
+
+      <label for="stress">Stress Level</label>
+      <select id="stress" name="stress" required>
+        <option value="" disabled selected>Select</option>
+        <option value="low">Low</option>
+        <option value="moderate">Moderate</option>
+        <option value="high">High</option>
+      </select>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <button type="submit">Get Personalized Tips</button>
+      </div>
+    </form>
+
+    <section id="result" class="result" style="display:none;"></section>
+  </div>
+
+  <!-- Mood Tracker Tab -->
+  <div id="mood" class="tab-content">
+    <h2>Mood Tracker</h2>
+    <p>Track your daily mood to identify patterns and improve emotional wellbeing.</p>
+    
+    <div class="calendar-controls">
+      <button id="prev-month">&lt; Prev</button>
+      <span id="current-month" style="margin: 0 15px; font-weight: 600;">August 2025</span>
+      <button id="next-month">Next &gt;</button>
+    </div>
+    
+    <div class="mood-calendar" id="mood-calendar">
+      <!-- Calendar will be generated by JavaScript -->
+    </div>
+    
+    <div class="mood-legend">
+      <div class="mood-item">
+        <div class="mood-color" style="background: #ff6b6b;"></div>
+        <span>Very Bad</span>
+      </div>
+      <div class="mood-item">
+        <div class="mood-color" style="background: #ffb142;"></div>
+        <span>Bad</span>
+      </div>
+      <div class="mood-item">
+        <div class="mood-color" style="background: #f7f1e3;"></div>
+        <span>Neutral</span>
+      </div>
+      <div class="mood-item">
+        <div class="mood-color" style="background: #7bed9f;"></div>
+        <span>Good</span>
+      </div>
+      <div class="mood-item">
+        <div class="mood-color" style="background: #1dd1a1;"></div>
+        <span>Excellent</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Journal Tab -->
+  <div id="sleep" class="tab-content">
+    <h2>Sleep Journal</h2>
+    <p>Track your sleep quality to identify patterns and improve your rest.</p>
+    
+    <form id="sleepForm">
+      <label for="sleep-date">Date</label>
+      <input type="date" id="sleep-date" required>
+      
+      <label for="sleep-duration">Sleep Duration (hours)</label>
+      <input type="number" id="sleep-duration" min="0" max="24" step="0.1" required placeholder="e.g. 7.5">
+      
+      <label>Sleep Quality</label>
+      <div class="sleep-quality">
+        <div class="quality-btn" data-quality="1">1</div>
+        <div class="quality-btn" data-quality="2">2</div>
+        <div class="quality-btn" data-quality="3">3</div>
+        <div class="quality-btn active" data-quality="4">4</div>
+        <div class="quality-btn" data-quality="5">5</div>
+      </div>
+      
+      <label for="sleep-notes">Notes</label>
+      <textarea id="sleep-notes" rows="3" placeholder="Dreams, disturbances, etc."></textarea>
+      
+      <div style="text-align: center; margin-top: 30px;">
+        <button type="submit">Save Sleep Entry</button>
+      </div>
+    </form>
+    
+    <div id="sleep-entries" class="result" style="display: none; margin-top: 20px;">
+      <h3>Your Recent Sleep Entries</h3>
+      <div id="entries-list"></div>
+    </div>
+  </div>
+
+  <!-- Memory Game Tab -->
+  <div id="memory" class="tab-content">
+    <h2>Memory Game</h2>
+    <p>Exercise your memory with this number sequence game. Remember the numbers and repeat them!</p>
+    
+    <div class="game-container">
+      <div class="sequence-display" id="sequence-display"></div>
+      <input type="text" class="game-input" id="game-input" placeholder="Enter the numbers..." disabled>
+      <div class="game-buttons">
+        <button id="start-game">Start Game</button>
+        <button id="submit-guess" disabled>Submit</button>
+      </div>
+      <div class="score-display" id="score-display">Level: 1 | Score: 0</div>
+    </div>
+  </div>
+
+  <!-- Meditation Timer Tab -->
+  <div id="meditation" class="tab-content">
+    <h2>Mindfulness Meditation</h2>
+    <p>Take a moment to breathe and center yourself. Set a timer for your meditation practice.</p>
+    
+    <div class="timer-display" id="timer-display">05:00</div>
+    
+    <div class="timer-controls">
+      <button id="start-timer">Start</button>
+      <button id="pause-timer" disabled>Pause</button>
+      <button id="reset-timer">Reset</button>
+    </div>
+    
+    <div class="timer-presets">
+      <button class="preset-btn" data-minutes="1">1 min</button>
+      <button class="preset-btn" data-minutes="3">3 min</button>
+      <button class="preset-btn" data-minutes="5">5 min</button>
+      <button class="preset-btn" data-minutes="10">10 min</button>
+      <button class="preset-btn" data-minutes="15">15 min</button>
+    </div>
+    
+    <div style="margin-top: 30px; text-align: center;">
+      <h3>Breathing Exercise</h3>
+      <p>Inhale for 4 seconds, hold for 4 seconds, exhale for 6 seconds.</p>
+      <div id="breath-animation" style="width: 150px; height: 150px; background: rgba(255,255,255,0.15); border-radius: 50%; margin: 20px auto; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+        Breathe
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>© 2025 NeuroAge - Powered by neuroscience &amp; sleep science</footer>
+
+<script>
+  // Tab navigation functionality
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      // Update active tab button
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      
+      // Show active tab content
+      const tabId = button.getAttribute('data-tab');
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+    });
+  });
+
+  // Original functionality
+  const form = document.getElementById('neuroForm');
+  const result = document.getElementById('result');
+
+  function generateTips(age, sleep, memory, stress) {
+    let tips = [];
+
+    // Sleep-based tips
+    if(sleep < 6) {
+      tips.push("Try to increase your nightly sleep to at least 7 hours to improve memory consolidation.");
+    } else if(sleep > 9) {
+      tips.push("Excellent sleep duration! Keep maintaining your good sleep habits.");
+    } else {
+      tips.push("Your sleep duration is moderate; optimizing sleep quality could further boost cognition.");
+    }
+
+    // Memory concern tips
+    if(memory === "high") {
+      tips.push("Consider daily brain exercises like puzzles, reading, or memory games.");
+    } else if(memory === "moderate") {
+      tips.push("Stay mentally active with learning new skills or hobbies.");
+    } else {
+      tips.push("Great memory health! Continue engaging your brain regularly.");
+    }
+
+    // Stress tips
+    if(stress === "high") {
+      tips.push("Practice stress-relieving techniques such as meditation, breathing exercises, or gentle yoga.");
+    } else if(stress === "moderate") {
+      tips.push("Maintain a balanced lifestyle and monitor stress levels.");
+    } else {
+      tips.push("Low stress levels are beneficial; keep up your relaxation habits.");
+    }
+
+    // Age-specific advice
+    if(age >= 60) {
+      tips.push("Regular physical exercise is crucial for brain health in your age group.");
+      tips.push("Ensure you maintain social connections and stay engaged with community activities.");
+    } else {
+      tips.push("Maintain a balanced diet rich in antioxidants and omega-3 fatty acids for brain health.");
+    }
+
+    return tips;
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const age = parseInt(form.age.value, 10);
+    const sleep = parseFloat(form.sleep.value);
+    const memory = form.memory.value;
+    const stress = form.stress.value;
+
+    const tips = generateTips(age, sleep, memory, stress);
+    result.style.display = 'block';
+    result.innerHTML = `
+      <h2>Your Personalized NeuroAge Tips</h2>
+      <ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>
+      <p><em>Data saved locally for your convenience.</em></p>
+    `;
+
+    // Save to localStorage
+    localStorage.setItem('neuroAgeData', JSON.stringify({ age, sleep, memory, stress, tips }));
+  });
+
+  // Load saved data if available
+  window.onload = () => {
+    const saved = localStorage.getItem('neuroAgeData');
+    if(saved) {
+      const data = JSON.parse(saved);
+      form.age.value = data.age;
+      form.sleep.value = data.sleep;
+      form.memory.value = data.memory;
+      form.stress.value = data.stress;
+
+      const tips = generateTips(data.age, data.sleep, data.memory, data.stress);
+      result.style.display = 'block';
+      result.innerHTML = `
+        <h2>Your Personalized NeuroAge Tips</h2>
+        <ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>
+        <p><em>Data loaded from your previous session.</em></p>
+      `;
+    }
+    
+    // Initialize mood calendar
+    generateCalendar();
+    
+    // Set default sleep date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('sleep-date').value = today;
+  };
+
+  // Mood Tracker Functionality
+  function generateCalendar() {
+    const calendar = document.getElementById('mood-calendar');
+    calendar.innerHTML = '';
+    
+    // Day labels
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    days.forEach(day => {
+      const dayEl = document.createElement('div');
+      dayEl.textContent = day;
+      dayEl.style.fontWeight = '600';
+      calendar.appendChild(dayEl);
+    });
+    
+    // Get saved moods
+    const savedMoods = JSON.parse(localStorage.getItem('moodData')) || {};
+    
+    // Create calendar days
+    const daysInMonth = 31; // For August
+    for (let i = 0; i < daysInMonth; i++) {
+      const day = i + 1;
+      const dayEl = document.createElement('div');
+      dayEl.classList.add('calendar-day');
+      dayEl.textContent = day;
+      
+      // Check if we have mood data for this day
+      if (savedMoods[day]) {
+        dayEl.classList.add(`mood-${savedMoods[day]}`);
+      }
+      
+      // Add click event to set mood
+      dayEl.addEventListener('click', () => {
+        const moodLevel = prompt(`How was your mood on August ${day}? (1-5)`, savedMoods[day] || '3');
+        if (moodLevel >= 1 && moodLevel <= 5) {
+          savedMoods[day] = moodLevel;
+          localStorage.setItem('moodData', JSON.stringify(savedMoods));
+          dayEl.className = 'calendar-day'; // Reset classes
+          dayEl.classList.add(`mood-${moodLevel}`);
+        }
+      });
+      
+      calendar.appendChild(dayEl);
+    }
+  }
+  
+  // Calendar navigation
+  document.getElementById('prev-month').addEventListener('click', () => {
+    alert('Navigating to previous month');
+    // In a full implementation, this would update the calendar
+  });
+  
+  document.getElementById('next-month').addEventListener('click', () => {
+    alert('Navigating to next month');
+    // In a full implementation, this would update the calendar
+  });
+
+  // Sleep Journal Functionality
+  const sleepForm = document.getElementById('sleepForm');
+  const sleepEntries = document.getElementById('sleep-entries');
+  const entriesList = document.getElementById('entries-list');
+  
+  // Sleep quality selection
+  document.querySelectorAll('.quality-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.quality-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+  
+  sleepForm.addEventListener('submit', e => {
+    e.preventDefault();
+    
+    const sleepData = {
+      date: document.getElementById('sleep-date').value,
+      duration: document.getElementById('sleep-duration').value,
+      quality: document.querySelector('.quality-btn.active').getAttribute('data-quality'),
+      notes: document.getElementById('sleep-notes').value
+    };
+    
+    // Save to localStorage
+    const savedEntries = JSON.parse(localStorage.getItem('sleepData')) || [];
+    savedEntries.push(sleepData);
+    localStorage.setItem('sleepData', JSON.stringify(savedEntries));
+    
+    // Show success message
+    alert('Sleep entry saved successfully!');
+    sleepForm.reset();
+    document.getElementById('sleep-date').value = new Date().toISOString().split('T')[0];
+    
+    // Show entries section
+    sleepEntries.style.display = 'block';
+    displaySleepEntries();
+  });
+  
+  function displaySleepEntries() {
+    const savedEntries = JSON.parse(localStorage.getItem('sleepData')) || [];
+    entriesList.innerHTML = '';
+    
+    if (savedEntries.length === 0) {
+      entriesList.innerHTML = '<p>No entries yet. Track your sleep to see data here.</p>';
+      return;
+    }
+    
+    // Show last 3 entries
+    savedEntries.slice(-3).reverse().forEach(entry => {
+      const entryEl = document.createElement('div');
+      entryEl.style.padding = '10px';
+      entryEl.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+      entryEl.innerHTML = `
+        <strong>${entry.date}</strong>: 
+        ${entry.duration} hours, 
+        Quality: ${'★'.repeat(entry.quality)}${'☆'.repeat(5-entry.quality)}
+        ${entry.notes ? `<br><em>${entry.notes}</em>` : ''}
+      `;
+      entriesList.appendChild(entryEl);
+    });
+  }
+  
+  // Display existing entries
+  displaySleepEntries();
+  
+  // Memory Game Functionality
+  const startBtn = document.getElementById('start-game');
+  const submitBtn = document.getElementById('submit-guess');
+  const sequenceDisplay = document.getElementById('sequence-display');
+  const gameInput = document.getElementById('game-input');
+  const scoreDisplay = document.getElementById('score-display');
+  
+  let sequence = [];
+  let level = 1;
+  let score = 0;
+  
+  startBtn.addEventListener('click', startGame);
+  submitBtn.addEventListener('click', checkSequence);
+  
+  function startGame() {
+    sequence = [];
+    level = 1;
+    score = 0;
+    generateSequence();
+    gameInput.disabled = false;
+    submitBtn.disabled = false;
+    startBtn.disabled = true;
+    gameInput.value = '';
+    updateScore();
+  }
+  
+  function generateSequence() {
+    sequence = [];
+    for (let i = 0; i < level; i++) {
+      sequence.push(Math.floor(Math.random() * 10)); // Random digit 0-9
+    }
+    
+    // Show the sequence to the player
+    sequenceDisplay.textContent = sequence.join(' ');
+    
+    // Hide after 2 seconds per digit
+    setTimeout(() => {
+      sequenceDisplay.textContent = '';
+    }, 2000 * level);
+  }
+  
+  function checkSequence() {
+    const guess = gameInput.value.replace(/\D/g, ''); // Remove non-digits
+    const sequenceString = sequence.join('');
+    
+    if (guess === sequenceString) {
+      // Correct!
+      score += level * 10;
+      level++;
+      sequenceDisplay.textContent = 'Correct!';
+      setTimeout(() => {
+        generateSequence();
+        gameInput.value = '';
+      }, 1000);
+    } else {
+      // Incorrect
+      sequenceDisplay.textContent = 'Game Over!';
+      startBtn.disabled = false;
+      gameInput.disabled = true;
+      submitBtn.disabled = true;
+    }
+    
+    updateScore();
+  }
+  
+  function updateScore() {
+    scoreDisplay.textContent = `Level: ${level} | Score: ${score}`;
+  }
+  
+  // Meditation Timer Functionality
+  const timerDisplay = document.getElementById('timer-display');
+  const startTimerBtn = document.getElementById('start-timer');
+  const pauseTimerBtn = document.getElementById('pause-timer');
+  const resetTimerBtn = document.getElementById('reset-timer');
+  
+  let timerInterval;
+  let timerSeconds = 5 * 60; // 5 minutes default
+  let isRunning = false;
+  
+  // Format time as MM:SS
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  
+  // Update the display
+  function updateTimerDisplay() {
+    timerDisplay.textContent = formatTime(timerSeconds);
+  }
+  
+  // Start the timer
+  startTimerBtn.addEventListener('click', () => {
+    if (!isRunning) {
+      isRunning = true;
+      startTimerBtn.disabled = true;
+      pauseTimerBtn.disabled = false;
+      
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          isRunning = false;
+          startTimerBtn.disabled = false;
+          pauseTimerBtn.disabled = true;
+          timerDisplay.textContent = "Time's up!";
+        }
+      }, 1000);
+    }
+  });
+  
+  // Pause the timer
+  pauseTimerBtn.addEventListener('click', () => {
+    if (isRunning) {
+      clearInterval(timerInterval);
+      isRunning = false;
+      startTimerBtn.disabled = false;
+      pauseTimerBtn.disabled = true;
+    }
+  });
+  
+  // Reset the timer
+  resetTimerBtn.addEventListener('click', () => {
+    clearInterval(timerInterval);
+    isRunning = false;
+    timerSeconds = 5 * 60;
+    updateTimerDisplay();
+    startTimerBtn.disabled = false;
+    pauseTimerBtn.disabled = true;
+  });
+  
+  // Timer presets
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const minutes = parseInt(btn.getAttribute('data-minutes'));
+      timerSeconds = minutes * 60;
+      updateTimerDisplay();
+      
+      // If timer was running, reset it
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        startTimerBtn.disabled = false;
+        pauseTimerBtn.disabled = true;
+      }
+    });
+  });
+  
+  // Initialize timer display
+  updateTimerDisplay();
+</script>
+</body>
+</html>
